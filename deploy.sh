@@ -94,7 +94,7 @@ svn update --set-depth immediates tags
 
 # Update the timeout
 echo "➤ Changing timeout to 1 hour."
-svn update --config-option servers:global:http-timeout=3600
+svn update --config-option servers:global:http-timeout=0 --config-option servers:global:http-max-connections=2
 
 generate_zip() {
   if $INPUT_GENERATE_ZIP; then
