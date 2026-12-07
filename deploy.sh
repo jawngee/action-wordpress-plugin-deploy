@@ -84,6 +84,12 @@ fi
 SVN_URL="https://plugins.svn.wordpress.org/${SLUG}/"
 SVN_DIR="${HOME}/svn-${SLUG}"
 
+
+# Update the timeout
+echo "➤ Changing timeout to 1 hour."
+svn update --config-option servers:global:http-timeout=3600
+
+
 # Checkout SVN repository.
 echo "➤ Checking out .org repository..."
 svn checkout --depth immediates "$SVN_URL" "$SVN_DIR"
