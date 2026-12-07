@@ -88,13 +88,9 @@ SVN_DIR="${HOME}/svn-${SLUG}"
 echo "➤ Checking out .org repository..."
 svn checkout --depth immediates "$SVN_URL" "$SVN_DIR"
 cd "$SVN_DIR"
-svn update --set-depth infinity assets
-svn update --set-depth infinity trunk
-svn update --set-depth immediates tags
-
-# Update the timeout
-echo "➤ Changing timeout to 1 hour."
-svn update --config-option servers:global:http-timeout=0 --config-option servers:global:http-max-connections=2
+svn update --set-depth infinity assets  --config-option servers:global:http-timeout=3600
+svn update --set-depth infinity trunk  --config-option servers:global:http-timeout=3600
+svn update --set-depth immediates tags  --config-option servers:global:http-timeout=3600
 
 generate_zip() {
   if $INPUT_GENERATE_ZIP; then
@@ -198,7 +194,7 @@ svn status | grep '^\!' | sed 's/! *//' | xargs -I% svn rm %@ > /dev/null
 
 # Copy tag locally to make this a single commit
 echo "➤ Copying tag..."
-svn cp "trunk" "tags/$VERSION"
+svn cp "trunk" "tags/$VERSION" --config-option servers:global:http-timeout=3600
 
 # Fix screenshots getting force downloaded when clicking them
 # https://developer.wordpress.org/plugins/wordpress-org/plugin-assets/
@@ -216,7 +212,7 @@ if test -d "$SVN_DIR/assets" && test -n "$(find "$SVN_DIR/assets" -maxdepth 1 -n
 fi
 
 #Resolves => SVN commit failed: Directory out of date
-svn update
+svn update --config-option servers:global:http-timeout=3600
 
 svn status
 
@@ -224,7 +220,7 @@ if $INPUT_DRY_RUN; then
   echo "➤ Dry run: Files not committed."
 else
   echo "➤ Committing files..."
-  svn commit -m "Update to version $VERSION from GitHub" --no-auth-cache --non-interactive  --username "$SVN_USERNAME" --password "$SVN_PASSWORD"
+  svn commit -m "Update to version $VERSION from GitHub" --no-auth-cache --non-interactive  --username "$SVN_USERNAME" --password "$SVN_PASSWORD" --config-option servers:global:http-timeout=3600
 fi
 
 generate_zip
