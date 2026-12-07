@@ -84,12 +84,6 @@ fi
 SVN_URL="https://plugins.svn.wordpress.org/${SLUG}/"
 SVN_DIR="${HOME}/svn-${SLUG}"
 
-
-# Update the timeout
-echo "➤ Changing timeout to 1 hour."
-svn update --config-option servers:global:http-timeout=3600
-
-
 # Checkout SVN repository.
 echo "➤ Checking out .org repository..."
 svn checkout --depth immediates "$SVN_URL" "$SVN_DIR"
@@ -97,6 +91,10 @@ cd "$SVN_DIR"
 svn update --set-depth infinity assets
 svn update --set-depth infinity trunk
 svn update --set-depth immediates tags
+
+# Update the timeout
+echo "➤ Changing timeout to 1 hour."
+svn update --config-option servers:global:http-timeout=3600
 
 generate_zip() {
   if $INPUT_GENERATE_ZIP; then
